@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Letter Loop</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#5aa9e6">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Letter Loop">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+@font-face{font-family:"Baloo 2";font-weight:500;font-display:swap;src:url(baloo2-500.woff2) format("woff2")}
+@font-face{font-family:"Baloo 2";font-weight:700;font-display:swap;src:url(baloo2-700.woff2) format("woff2")}
+@font-face{font-family:"Baloo 2";font-weight:800;font-display:swap;src:url(baloo2-800.woff2) format("woff2")}
+:root{color-scheme:light;--tile:#fff8ec;--fill:#ff8a3d;--fill2:#e9601c;--ink:#2b1d3a;--wheel:#fffaf2;--accent:#7b3fe4}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
+body{font-family:"Baloo 2",system-ui,sans-serif;color:var(--ink);user-select:none;-webkit-user-select:none;
+ background:radial-gradient(circle at 78% 62%,#fff3c4 0,#fff3c4 7vmin,rgba(255,243,196,.35) 7.4vmin,transparent 16vmin) fixed,linear-gradient(#5aa9e6 0%,#9fd0f0 38%,#ffd9a8 62%,#ffb27a 70%,#3fa7c4 70.2%,#2b8fb0 80%,#f2d6a2 80.2%,#e8c48a 100%) fixed}
+#sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+#app{position:relative;z-index:1;height:100dvh;display:flex;flex-direction:column;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+header{display:flex;align-items:center;gap:10px}
+header .ttl{flex:1;text-align:center;color:#fff}#cnt{font-weight:700;font-size:16px;text-shadow:0 1px 0 rgba(43,29,58,.35)}
+header h1{margin:0;text-align:center;font-size:clamp(22px,4vw,34px);line-height:1.05;color:#fff;text-shadow:0 2px 0 rgba(43,29,58,.35)}
+.pill{display:flex;align-items:center;gap:6px;background:rgba(43,29,58,.55);color:#fff;border-radius:999px;padding:4px 14px 4px 6px;font-weight:700;font-size:18px;min-height:44px}
+.pill i{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#ffc93c;color:#8a4b00;font-style:normal;font-weight:800}
+button{font:inherit;border:0;cursor:pointer;color:inherit}
+.round{width:60px;height:60px;border-radius:50%;background:rgba(43,29,58,.55);color:#fff;display:grid;place-items:center;position:relative;box-shadow:0 3px 0 rgba(0,0,0,.2)}
+.round svg{width:30px;height:30px}
+.round small{position:absolute;bottom:-14px;left:50%;transform:translateX(-50%);background:#2b1d3a;color:#ffc93c;border-radius:999px;padding:0 8px;font-size:13px;font-weight:700;white-space:nowrap}
+.round b{position:absolute;top:-6px;right:-6px;background:var(--accent);color:#fff;border-radius:999px;min-width:26px;height:26px;padding:0 6px;font-size:15px;display:grid;place-items:center;border:2px solid #fff}
+.round:focus-visible,.big:focus-visible{outline:3px solid #fff;outline-offset:3px}
+main{flex:1;display:flex;flex-direction:column;gap:8px;min-height:0}
+#board{flex:1;display:grid;place-items:center;min-height:0;padding:8px 0}
+#grid{display:grid;gap:5px}
+.cell{border-radius:22%;background:var(--tile);box-shadow:0 3px 0 rgba(43,29,58,.18);display:grid;place-items:center;font-weight:800;color:#fff;transition:background .25s}
+.cell.on{background:linear-gradient(var(--fill),var(--fill2));animation:pop .35s ease}
+.cell.hint{background:var(--tile);color:var(--fill2)}
+.cell.blank{visibility:hidden}
+@keyframes pop{40%{transform:scale(1.25)}}
+#play{display:flex;align-items:center;justify-content:center;gap:clamp(10px,4vw,40px);padding-bottom:16px}
+.side{display:flex;flex-direction:column;gap:28px}
+#wheelbox{position:relative;display:flex;flex-direction:column;align-items:center}
+#word{height:52px;display:flex;align-items:center;justify-content:center}
+#word span{background:var(--accent);color:#fff;border-radius:14px;padding:0 16px;font-size:32px;font-weight:800;letter-spacing:2px;line-height:48px}
+#word span.bad{animation:shake .4s}#word span.good{background:#2fae5f}#word span.bonus{background:#e6a100}#word span.old{background:#7a6e88}
+@keyframes shake{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+#wheel{position:relative;border-radius:50%;background:var(--wheel);box-shadow:0 6px 0 rgba(43,29,58,.15),0 10px 30px rgba(43,29,58,.25);touch-action:none}
+#wheel svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.let{position:absolute;transform:translate(-50%,-50%);border-radius:50%;display:grid;place-items:center;font-weight:800;color:var(--ink);transition:background .1s}
+.let.sel{background:var(--accent);color:#fff}
+#toast{position:fixed;left:50%;top:18%;transform:translate(-50%,-20px);background:#fff;color:var(--ink);padding:8px 20px;border-radius:999px;font-weight:700;font-size:20px;opacity:0;transition:.3s;z-index:5;box-shadow:0 6px 20px rgba(0,0,0,.2);pointer-events:none}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.modal{position:fixed;inset:0;background:rgba(43,29,58,.55);display:none;place-items:center;z-index:10;padding:16px}
+.modal.open{display:grid}
+.card{background:#fffaf2;border-radius:24px;padding:24px;width:min(460px,100%);max-height:85dvh;overflow:auto;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.card h2{margin:0 0 6px;font-size:36px;line-height:1.05}
+.card p{margin:6px 0 14px;font-size:18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0 18px}
+.chips span{background:#ffe7c2;border-radius:10px;padding:2px 12px;font-weight:700;font-size:18px;text-transform:uppercase}
+.big{background:linear-gradient(var(--fill),var(--fill2));color:#fff;font-size:24px;font-weight:800;padding:10px 34px;border-radius:999px;box-shadow:0 4px 0 #b44610;min-height:52px}
+.ghost{background:none;color:#7a6e88;font-size:16px;margin-top:10px;min-height:44px;text-decoration:underline}
+.stars{font-size:48px;line-height:1;color:#ffc93c;text-shadow:0 3px 0 #d98a00}
+#load{position:fixed;inset:0;display:grid;place-items:center;color:#fff;font-size:24px;font-weight:700;z-index:20}
+@media (orientation:landscape) and (min-width:700px){
+ main{flex-direction:row;align-items:center}
+ #board{height:100%;flex:1 1 0;align-self:stretch}
+ #play{flex:0 0 auto}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg id="sky" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+ <g fill="#fff" opacity=".85"><ellipse cx="18" cy="14" rx="10" ry="2.6"/><ellipse cx="24" cy="12.5" rx="6" ry="2.6"/><ellipse cx="66" cy="24" rx="9" ry="2.2"/><ellipse cx="71" cy="22.6" rx="5" ry="2.2"/></g>
+ <path d="M0 70 Q12 68.6 25 70 T50 70 T75 70 T100 70" fill="none" stroke="#fff" stroke-width=".4" opacity=".6"/>
+ <path d="M0 76 Q12 74.8 25 76 T50 76 T75 76 T100 76" fill="none" stroke="#fff" stroke-width=".3" opacity=".4"/>
+ <path d="M0 80.2 Q20 78.5 40 80 T80 79.6 T100 80 V81 H0Z" fill="#fff" opacity=".7"/>
+</svg>
+<div id="load">Loading words…</div>
+<div id="app">
+ <header>
+  <div class="pill" title="Coins"><i>¢</i><span id="coins">0</span></div>
+  <div class="ttl"><h1 id="lvl">Level 1</h1><div id="cnt"></div></div>
+  <div class="pill" title="Bonus points"><i>★</i><span id="pts">0</span></div>
+ </header>
+ <main>
+  <div id="board"><div id="grid"></div></div>
+  <div id="play">
+   <div class="side">
+    <button class="round" id="shuf" aria-label="Shuffle letters"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></button>
+    <button class="round" id="bonusBtn" aria-label="Bonus words"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21.1l1.4-7L2 9.3l7-.8z"/></svg><b id="bcount">0</b></button>
+   </div>
+   <div id="wheelbox">
+    <div id="word"></div>
+    <div id="wheel"><svg id="lines"></svg></div>
+   </div>
+   <div class="side">
+    <button class="round" id="hint" aria-label="Hint: reveal a letter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><small>25</small></button>
+    <button class="round" id="menuBtn" aria-label="Levels"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg></button>
+   </div>
+  </div>
+ </main>
+</div>
+<div id="toast"></div>
+<div class="modal" id="win"><div class="card">
+ <div class="stars">★ ★ ★</div><h2>Great job!</h2><p id="winTxt"></p>
+ <div class="chips" id="winBonus"></div>
+ <button class="big" id="next">Next level</button>
+</div></div>
+<div class="modal" id="bonus"><div class="card">
+ <h2>Bonus words</h2><p id="bonusTxt"></p><div class="chips" id="bonusList"></div>
+ <button class="big" data-close>Keep playing</button>
+</div></div>
+<div class="modal" id="menu"><div class="card">
+ <h2>Levels</h2><p>Replay any level you've reached.</p>
+ <div class="chips" id="lvList"></div>
+ <button class="big" data-close>Close</button>
+</div></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+let LEVELS=[],DICT=new Set(),S,lv,cells,found,letters=[],sel=[],pos=[],drawing=false,ptr=null,audio;
+const KEY='letterloop.v2';
+function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+S=load();if(!S){S={level:0,max:0,coins:100,pts:0,prog:{}};try{const o=JSON.parse(localStorage.getItem('letterloop.v1'));if(o){S.coins=o.coins;S.pts=o.pts}}catch(e){}}
+
+function beep(f,d=0.08,type='sine'){
+ try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();
+  const o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.value=f;
+  g.gain.setValueAtTime(.15,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);
+  o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+d)}catch(e){}
+}
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),1300)}
+
+function startLevel(n){
+ S.level=n;S.max=Math.max(S.max,n);
+ lv=LEVELS[n];
+ const p=S.prog[n]||(S.prog[n]={f:[],b:[],h:[]});
+ found=new Set(p.f);
+ $('lvl').textContent='Level '+(n+1);
+ cells={};
+ lv.w.forEach(([w,r,c,d])=>{for(let i=0;i<w.length;i++){const k=d=='H'?r+','+(c+i):(r+i)+','+c;(cells[k]=cells[k]||{ch:w[i].toUpperCase(),words:[]}).words.push(w)}});
+ const g=$('grid');g.innerHTML='';
+ for(let r=0;r<lv.r;r++)for(let c=0;c<lv.c;c++){
+  const el=document.createElement('div');const k=r+','+c;el.className='cell';
+  if(!cells[k])el.classList.add('blank');else cells[k].el=el;
+  g.appendChild(el)}
+ letters=lv.l.split('');shuffle();
+ refresh(false);layout();save();
+}
+function shuffle(){
+ for(let t=0;t<10;t++){for(let i=letters.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[letters[i],letters[j]]=[letters[j],letters[i]]}
+  if(letters.join('')!==lv.l)break}
+ buildWheel()}
+function refresh(anim=true){
+ const p=S.prog[S.level];
+ for(const k in cells){const c=cells[k];const on=c.words.some(w=>found.has(w));const h=p.h.includes(k);
+  if(on&&!c.el.classList.contains('on')){c.el.classList.add('on');c.el.classList.remove('hint');c.el.textContent=c.ch;if(!anim)c.el.style.animation='none'}
+  else if(!on&&h){c.el.classList.add('hint');c.el.textContent=c.ch}
+  else if(!on){c.el.className='cell';c.el.textContent=''}}
+ $('cnt').textContent=found.size+' of '+lv.w.length+' words';$('coins').textContent=S.coins;$('pts').textContent=S.pts;$('bcount').textContent=p.b.length;
+}
+function layout(){
+ const land=matchMedia('(orientation:landscape) and (min-width:700px)').matches;
+ const W=innerWidth,H=innerHeight;
+ let ws=land?Math.min(H*0.62,W*0.36,420):Math.min(W*0.62,H*0.34,420);
+ ws=Math.max(ws,200);
+ const wh=$('wheel');wh.style.width=wh.style.height=ws+'px';
+ layoutWheel(ws);
+ const g=$('grid');const b=$('board');const bw=b.clientWidth,bh=b.clientHeight-16;
+ const gp=lv.c>10?3:5;const cs=Math.floor(Math.min((bw-gp*(lv.c-1))/lv.c,(bh-gp*(lv.r-1))/lv.r,70));g.style.gap=gp+'px';
+ g.style.gridTemplateColumns=`repeat(${lv.c},${cs}px)`;g.style.gridAutoRows=cs+'px';g.style.fontSize=(cs*0.6)+'px';
+}
+function buildWheel(){
+ const wh=$('wheel');wh.querySelectorAll('.let').forEach(e=>e.remove());
+ letters.forEach((ch,i)=>{const e=document.createElement('div');e.className='let';e.textContent=ch;e.dataset.i=i;wh.appendChild(e)});
+ layoutWheel(wh.clientWidth||300);
+}
+function layoutWheel(ws){
+ const n=letters.length,R=ws*(n>5?0.36:0.32),ls=Math.min(ws*0.22,ws*2.1/n);
+ pos=[];
+ $('wheel').querySelectorAll('.let').forEach((e,i)=>{const a=-Math.PI/2+i*2*Math.PI/n;const x=ws/2+R*Math.cos(a),y=ws/2+R*Math.sin(a);
+  pos.push([x,y]);Object.assign(e.style,{left:x+'px',top:y+'px',width:ls+'px',height:ls+'px',fontSize:(ls*0.7)+'px'})});
+ pos.r=ls*0.55;
+ $('lines').setAttribute('viewBox',`0 0 ${ws} ${ws}`);
+}
+function hit(x,y){for(let i=0;i<pos.length;i++){const dx=x-pos[i][0],dy=y-pos[i][1];if(dx*dx+dy*dy<pos.r*pos.r)return i}return -1}
+function local(e){const r=$('wheel').getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]}
+function draw(){
+ let d='';sel.forEach((i,k)=>{d+=(k?'L':'M')+pos[i][0]+' '+pos[i][1]});
+ if(ptr&&sel.length)d+='L'+ptr[0]+' '+ptr[1];
+ $('lines').innerHTML=d?`<path d="${d}" fill="none" stroke="#7b3fe4" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>`:'';
+ $('wheel').querySelectorAll('.let').forEach((e,i)=>e.classList.toggle('sel',sel.includes(i)));
+ $('word').innerHTML=sel.length?'<span>'+sel.map(i=>letters[i]).join('')+'</span>':'';
+}
+function add(i){
+ if(i<0)return;
+ if(sel.length>1&&sel[sel.length-2]===i){sel.pop();beep(300+sel.length*40);return}
+ if(sel.includes(i))return;
+ sel.push(i);beep(320+sel.length*60);
+}
+const wh=$('wheel');
+wh.addEventListener('pointerdown',e=>{e.preventDefault();const p=local(e);const i=hit(...p);if(i<0)return;
+ drawing=true;sel=[];ptr=p;add(i);draw();try{wh.setPointerCapture(e.pointerId)}catch(_){}});
+wh.addEventListener('pointermove',e=>{if(!drawing)return;e.preventDefault();ptr=local(e);add(hit(...ptr));draw()});
+function end(){if(!drawing)return;drawing=false;ptr=null;const w=sel.map(i=>letters[i]).join('').toLowerCase();sel=[];draw();if(w.length)check(w)}
+wh.addEventListener('pointerup',end);wh.addEventListener('pointercancel',end);
+function flash(w,cls){$('word').innerHTML=`<span class="${cls}">${w.toUpperCase()}</span>`;setTimeout(()=>{if(!drawing)$('word').innerHTML=''},700)}
+function check(w){
+ const p=S.prog[S.level];
+ if(w.length<3){return}
+ if(lv.w.some(x=>x[0]===w)){
+  if(found.has(w)){flash(w,'old');toast('Already found!');beep(200,.15);return}
+  found.add(w);p.f=[...found];flash(w,'good');[523,659,784].forEach((f,k)=>setTimeout(()=>beep(f,.12),k*90));
+  refresh();save();
+  if(found.size===lv.w.length)setTimeout(win,700);
+  return}
+ if(DICT.has(w)){
+  if(p.b.includes(w)){flash(w,'old');toast('Bonus word already found');return}
+  p.b.push(w);S.pts++;S.coins+=2;flash(w,'bonus');toast('Bonus word! +1 ★');beep(880,.15,'triangle');
+  const b=$('bonusBtn');b.animate&&b.animate([{transform:'scale(1)'},{transform:'scale(1.3)'},{transform:'scale(1)'}],{duration:400});
+  refresh();save();return}
+ flash(w,'bad');beep(140,.2,'square');
+}
+function win(){
+ const p=S.prog[S.level];
+ if(!p.done){p.done=1;S.coins+=10}
+ $('winTxt').textContent=`You finished level ${S.level+1}!`+(p.b.length?` Bonus words: ${p.b.length}`:'');
+ $('winBonus').innerHTML=p.b.map(w=>`<span>${w}</span>`).join('');
+ $('next').textContent=S.level+1<LEVELS.length?'Next level':'Play again from level 1';
+ refresh();save();$('win').classList.add('open');
+}
+$('next').onclick=()=>{$('win').classList.remove('open');const n=S.level+1;if(n>=LEVELS.length){S.prog={};startLevel(0)}else startLevel(n)};
+$('shuf').onclick=()=>{shuffle();beep(500)};
+$('hint').onclick=()=>{
+ if(S.coins<25){toast('Need 25 coins — find bonus words!');return}
+ const p=S.prog[S.level];
+ const open=Object.keys(cells).filter(k=>!cells[k].words.some(w=>found.has(w))&&!p.h.includes(k));
+ if(!open.length)return;
+ const k=open[Math.floor(Math.random()*open.length)];p.h.push(k);S.coins-=25;
+ // a word whose letters are all hinted counts as found
+ lv.w.forEach(([w,r,c,d])=>{if(found.has(w))return;let all=true;for(let i=0;i<w.length;i++){const kk=d=='H'?r+','+(c+i):(r+i)+','+c;if(!p.h.includes(kk)&&!cells[kk].words.some(x=>found.has(x)))all=false}if(all){found.add(w);p.f=[...found]}});
+ refresh();save();beep(660,.1);
+ if(found.size===lv.w.length)setTimeout(win,700);
+};
+$('bonusBtn').onclick=()=>{
+ const p=S.prog[S.level];
+ $('bonusTxt').textContent=p.b.length?`You found ${p.b.length} bonus word${p.b.length>1?'s':''} on this level. Total bonus points: ${S.pts}.`:'Real words that aren’t in the puzzle go here. Each one is worth 1 bonus point and 2 coins!';
+ $('bonusList').innerHTML=p.b.map(w=>`<span>${w}</span>`).join('');
+ $('bonus').classList.add('open')};
+$('menuBtn').onclick=()=>{
+ $('lvList').innerHTML=LEVELS.slice(0,S.max+1).map((_,i)=>`<button class="big" style="font-size:18px;padding:4px 14px;min-height:44px;min-width:56px${S.prog[i]&&S.prog[i].done?'':';background:#7b3fe4;box-shadow:0 4px 0 #4b20a0'}" data-l="${i}">${i+1}</button>`).join('');
+ $('menu').classList.add('open')};
+$('lvList').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;$('menu').classList.remove('open');startLevel(+b.dataset.l)};
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('.modal').classList.remove('open'));
+addEventListener('resize',()=>lv&&layout());
+document.addEventListener('touchmove',e=>{if(!e.target.closest('.card'))e.preventDefault()},{passive:false});
+
+Promise.all([fetch('levels.json').then(r=>r.json()),fetch('words.json').then(r=>r.json())]).then(([L,W])=>{
+ LEVELS=L;DICT=new Set(W);L.forEach(l=>l.w.forEach(x=>DICT.add(x[0])));
+ $('load').remove();startLevel(Math.min(S.level,L.length-1));
+}).catch(()=>{$('load').textContent='Could not load the word list. Please reload.'});
+
+/* installed app: works offline */
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
